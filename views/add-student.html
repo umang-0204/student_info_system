@@ -1,0 +1,51 @@
+<div class="glass-card" style="max-width: 800px; margin: 0 auto;">
+    <h2 style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-size: 1.25rem;">
+        <i class="fa-solid fa-user-plus text-gradient"></i> Add New Student
+    </h2>
+
+    <form name="addCtrl.addForm" ng-submit="addCtrl.addStudent()" novalidate>
+        
+        <!-- Upload Area (Visual Only as per requirements) -->
+        <div class="upload-area">
+            <div class="avatar-placeholder">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <div style="flex-grow: 1;">
+                <h4 style="margin-bottom: 4px;">Upload Student Photo</h4>
+                <p class="text-muted" style="font-size: 0.85rem;">Click to browse — JPG, PNG, WebP (optional)</p>
+            </div>
+            <button type="button" class="btn btn-secondary glass-panel" style="font-size: 0.9rem;">
+                <i class="fa-solid fa-camera"></i> Upload
+            </button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px;">
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" ng-model="addCtrl.student.name" required placeholder="e.g. Jane Smith">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Course</label>
+                <input type="text" class="form-control" ng-model="addCtrl.student.course" required placeholder="e.g. Computer Science">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Marks (0-100)</label>
+                <input type="number" class="form-control" ng-model="addCtrl.student.marks" min="0" max="100" required placeholder="e.g. 87">
+            </div>
+        </div>
+
+        <div style="margin-top: 32px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary" ng-disabled="addCtrl.addForm.$invalid">
+                <i class="fa-solid fa-plus"></i> Add Student
+            </button>
+            <button type="button" class="btn btn-secondary glass-panel" ng-click="addCtrl.resetForm()">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+            <a href="#!/" class="btn btn-secondary glass-panel">
+                <i class="fa-solid fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </form>
+</div>

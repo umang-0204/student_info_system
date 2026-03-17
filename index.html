@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="studentSis">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student SIS</title>
+    
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Profiles -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- AngularJS 1.x -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <!-- AngularJS Route -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-route.min.js"></script>
+    
+    <!-- App Script -->
+    <script src="js/app.js"></script>
+</head>
+<body ng-controller="MainController as mainCtrl">
+    
+    <!-- Navbar -->
+    <nav class="navbar glass-panel">
+        <div class="nav-brand">
+            <i class="fa-solid fa-graduation-cap brand-icon"></i>
+            <span class="brand-text"><strong>Student</strong> SIS</span>
+        </div>
+        <div class="nav-links">
+            <a href="#!/" class="nav-item" ng-class="{active: mainCtrl.isActive('/')}">
+                <i class="fa-solid fa-home"></i> Home
+            </a>
+            <a href="#!/add-student" class="nav-item glass-button" ng-class="{active: mainCtrl.isActive('/add-student')}">
+                <i class="fa-solid fa-user-plus"></i> Add Student
+            </a>
+            <a href="#!/students" class="nav-item" ng-class="{active: mainCtrl.isActive('/students')}">
+                <i class="fa-solid fa-users"></i> Students
+                <span class="badge" ng-bind="mainCtrl.studentCount()"></span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content Area (ng-view) -->
+    <main class="container fade-in" ng-view>
+        <!-- Route injected here -->
+    </main>
+
+    <!-- Embedded Templates to allow running without a web server (file:// protocol) -->
+    <script type="text/ng-template" id="views/home.html">
+<div class="header-section text-center" style="margin-bottom: 40px;">
+    <h1 style="font-size: 3rem; margin-bottom: 12px;">Welcome to <span class="text-gradient">StudentSIS</span></h1>
+    <p class="text-muted" style="font-size: 1.1rem; max-width: 600px; margin: 0 auto 30px auto;">
+        A modern student information system to manage records, track performance, and stay organized.
+    </p>
+    <div style="display: flex; gap: 16px; justify-content: center;">
+        <a href="#!/add-student" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Add Student
+        </a>
+        <a href="#!/students" class="btn btn-secondary glass-panel">
+            <i class="fa-solid fa-list"></i> View All Students
+        </a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="glass-card stat-card">
+        <div class="stat-icon total"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-value" ng-bind="homeCtrl.totalStudents">0</div>
+        <div class="stat-label">Total Students</div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-icon avg"><i class="fa-solid fa-chart-line"></i></div>
+        <div class="stat-value" ng-bind="homeCtrl.averageMarks">0.0</div>
+        <div class="stat-label">Avg. Marks</div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-icon top"><i class="fa-solid fa-trophy"></i></div>
+        <div class="stat-value" ng-bind="homeCtrl.topScore">0</div>
+        <div class="stat-label">Top Score</div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-icon courses"><i class="fa-solid fa-book-open"></i></div>
+        <div class="stat-value" ng-bind="homeCtrl.totalCourses">0</div>
+        <div class="stat-label">Courses</div>
+    </div>
+</div>
+
+<div style="margin-top: 50px;" ng-if="homeCtrl.recentStudents.length > 0">
+    <h3 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
+        <i class="fa-regular fa-clock"></i> Recent Students
+    </h3>
+    <div class="recent-list">
+        <div class="recent-student-card" ng-repeat="student in homeCtrl.recentStudents">
+            <div class="student-avatar" ng-if="!student.avatarData" ng-bind="$parent.getInitials(student.name)"></div>
+            <img ng-src="{{student.avatarData}}" ng-if="student.avatarData" class="student-avatar" style="width: 40px; height: 40px; object-fit: cover;" alt="Avatar">
+            <div class="recent-info">
+                <div ng-bind="student.name"></div>
+                <div ng-bind="student.course"></div>
+            </div>
+            <div class="recent-marks text-gradient" ng-style="{color: $parent.getProgressColor(student.marks)}" ng-bind="student.marks"></div>
+        </div>
+    </div>
+</div>
+    </script>
+
+    <script type="text/ng-template" id="views/add-student.html">
+<div class="glass-card" style="max-width: 800px; margin: 0 auto;">
+    <h2 style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-size: 1.25rem;">
+        <i class="fa-solid fa-user-plus text-gradient"></i> Add New Student
+    </h2>
+
+    <form name="addCtrl.addForm" ng-submit="addCtrl.addStudent()" novalidate>
+        
+        <!-- Upload Area (Visual Only as per requirements) -->
+        <div class="upload-area">
+            <div class="avatar-placeholder" ng-if="!addCtrl.student.avatarData">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <img ng-src="{{addCtrl.student.avatarData}}" ng-if="addCtrl.student.avatarData" class="avatar-image" alt="Preview">
+            <div style="flex-grow: 1;">
+                <h4 style="margin-bottom: 4px;">Upload Student Photo</h4>
+                <p class="text-muted" style="font-size: 0.85rem;">Click to browse — JPG, PNG, WebP (optional)</p>
+            </div>
+            <label class="btn btn-secondary glass-panel" style="font-size: 0.9rem; cursor: pointer; margin: 0;">
+                <i class="fa-solid fa-camera"></i> Upload
+                <input type="file" accept="image/png, image/jpeg, image/webp" style="display: none;" onchange="angular.element(this).scope().photoSelected(this)">
+            </label>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px;">
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" ng-model="addCtrl.student.name" required placeholder="e.g. Jane Smith">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Course</label>
+                <input type="text" class="form-control" ng-model="addCtrl.student.course" required placeholder="e.g. Computer Science">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Marks (0-100)</label>
+                <input type="number" class="form-control" ng-model="addCtrl.student.marks" min="0" max="100" required placeholder="e.g. 87">
+            </div>
+        </div>
+
+        <div style="margin-top: 32px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary" ng-disabled="addCtrl.addForm.$invalid">
+                <i class="fa-solid fa-plus"></i> Add Student
+            </button>
+            <button type="button" class="btn btn-secondary glass-panel" ng-click="addCtrl.resetForm()">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+            <a href="#!/" class="btn btn-secondary glass-panel">
+                <i class="fa-solid fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </form>
+</div>
+    </script>
+
+    <script type="text/ng-template" id="views/students.html">
+<div class="table-container">
+    <div class="table-header">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="stat-icon total" style="width: 40px; height: 40px; font-size: 1.2rem; margin-bottom: 0;">
+                <i class="fa-solid fa-list-ul"></i>
+            </div>
+            <h2 style="font-size: 1.25rem; margin: 0;">All Students</h2>
+        </div>
+        <div class="text-muted" style="font-size: 0.9rem;">
+            <span ng-bind="stdCtrl.students.length"></span> records
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div style="padding: 24px; border-bottom: 1px solid var(--glass-border);">
+        <div class="search-box">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" ng-model="stdCtrl.searchQuery" placeholder="Search by name or course...">
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div style="overflow-x: auto;">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th width="5%">#</th>
+                    <th width="30%">Student</th>
+                    <th width="20%">Course</th>
+                    <th width="25%">Marks</th>
+                    <th width="10%">Grade</th>
+                    <th width="10%">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="student in stdCtrl.students | filter:stdCtrl.searchQuery | orderBy:'-createdAt'">
+                    <td class="text-muted" ng-bind="$index + 1"></td>
+                    <td>
+                        <div class="student-info">
+                            <div class="student-avatar" ng-if="!student.avatarData" ng-bind="$parent.getInitials(student.name)"></div>
+                            <img ng-src="{{student.avatarData}}" ng-if="student.avatarData" class="student-avatar" alt="Avatar">
+                            <span style="font-weight: 500; color: var(--text-main);" ng-bind="student.name"></span>
+                        </div>
+                    </td>
+                    <td>
+                        <span style="background: rgba(255,255,255,0.05); padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; border: 1px solid var(--glass-border);" ng-bind="student.course"></span>
+                    </td>
+                    <td>
+                        <div class="progress-container">
+                            <span style="font-weight: 700;" ng-bind="student.marks"></span>
+                            <div class="progress-bar">
+                                <div class="progress-fill" ng-style="{ 'width': student.marks + '%', 'background': $parent.getProgressColor(student.marks) }"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge-grade" ng-class="$parent.getGradeClass($parent.getGrade(student.marks))" ng-bind="$parent.getGrade(student.marks)"></span>
+                    </td>
+                    <td>
+                        <div class="actions-cell">
+                            <button class="action-btn btn-edit" ng-click="stdCtrl.openEditModal(student)" title="Edit">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button class="action-btn btn-delete" ng-click="stdCtrl.deleteStudent(student.id)" title="Delete">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr ng-if="(stdCtrl.students | filter:stdCtrl.searchQuery).length === 0">
+                    <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                        <i class="fa-solid fa-inbox" style="font-size: 2rem; margin-bottom: 10px; opacity: 0.5;"></i>
+                        <div>No students found matching your criteria.</div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" ng-if="stdCtrl.isEditModalOpen" style="display: flex;">
+    <div class="glass-card modal-content" style="background: var(--bg-darker);">
+        <div class="modal-header">
+            <h3 style="display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-pen-to-square text-gradient"></i> Edit Student
+            </h3>
+            <button class="close-btn" ng-click="stdCtrl.closeEditModal()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        
+        <form name="stdCtrl.editForm" ng-submit="stdCtrl.saveEdit()" novalidate>
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" ng-model="stdCtrl.editStudentData.name" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Course</label>
+                <input type="text" class="form-control" ng-model="stdCtrl.editStudentData.course" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Marks (0-100)</label>
+                <input type="number" class="form-control" ng-model="stdCtrl.editStudentData.marks" min="0" max="100" required>
+            </div>
+
+            <div style="margin-top: 30px; display: flex; gap: 12px; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary glass-panel" ng-click="stdCtrl.closeEditModal()">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary" ng-disabled="stdCtrl.editForm.$invalid">
+                    <i class="fa-solid fa-check"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+    </script>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <i class="fa-solid" id="toast-icon"></i>
+        <span id="toast-msg">Notification Message</span>
+    </div>
+
+</body>
+</html>

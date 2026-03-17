@@ -1,0 +1,53 @@
+<div class="header-section text-center" style="margin-bottom: 40px;">
+    <h1 style="font-size: 3rem; margin-bottom: 12px;">Welcome to <span class="text-gradient">StudentSIS</span></h1>
+    <p class="text-muted" style="font-size: 1.1rem; max-width: 600px; margin: 0 auto 30px auto;">
+        A modern student information system to manage records, track performance, and stay organized.
+    </p>
+    <div style="display: flex; gap: 16px; justify-content: center;">
+        <a href="#!/add-student" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Add Student
+        </a>
+        <a href="#!/students" class="btn btn-secondary glass-panel">
+            <i class="fa-solid fa-list"></i> View All Students
+        </a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="glass-card stat-card">
+        <div class="stat-icon total"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-value" ng-bind="homeCtrl.totalStudents">0</div>
+        <div class="stat-label">Total Students</div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-icon avg"><i class="fa-solid fa-chart-line"></i></div>
+        <div class="stat-value" ng-bind="homeCtrl.averageMarks">0.0</div>
+        <div class="stat-label">Avg. Marks</div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-icon top"><i class="fa-solid fa-trophy"></i></div>
+        <div class="stat-value" ng-bind="homeCtrl.topScore">0</div>
+        <div class="stat-label">Top Score</div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-icon courses"><i class="fa-solid fa-book-open"></i></div>
+        <div class="stat-value" ng-bind="homeCtrl.totalCourses">0</div>
+        <div class="stat-label">Courses</div>
+    </div>
+</div>
+
+<div style="margin-top: 50px;" ng-if="homeCtrl.recentStudents.length > 0">
+    <h3 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
+        <i class="fa-regular fa-clock"></i> Recent Students
+    </h3>
+    <div class="recent-list">
+        <div class="recent-student-card" ng-repeat="student in homeCtrl.recentStudents">
+            <div class="student-avatar" ng-bind="$parent.getInitials(student.name)"></div>
+            <div class="recent-info">
+                <div ng-bind="student.name"></div>
+                <div ng-bind="student.course"></div>
+            </div>
+            <div class="recent-marks text-gradient" ng-style="{color: $parent.getProgressColor(student.marks)}" ng-bind="student.marks"></div>
+        </div>
+    </div>
+</div>
